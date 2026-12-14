@@ -53,9 +53,9 @@ fn main() {
         {
             println!("reading {}", path.display());
 
-            let mut file = match File::open(&path) {
+            let file = match File::open(&path) {
                 Ok(file) => file,
-                Err(e) => {
+                Err(_e) => {
                     eprintln!("failed to read {}, skipping", path.display());
                     continue;
                 }
@@ -63,27 +63,11 @@ fn main() {
 
             let mut region = match Region::from_stream(file) {
                 Ok(region) => region,
-                Err(e) => {
+                Err(_e) => {
                     eprintln!("failed to read region {}, skipping", path.display());
                     continue;
                 }
             };
-
-            let file_name_parts = path
-                .clone()
-                .file_name()
-                .expect("failed to get filename")
-                .display()
-                .to_string()
-                .split(".")
-                .map(|s| s.to_string())
-                .collect::<Vec<String>>();
-            let region_x = file_name_parts[1]
-                .parse::<i32>()
-                .expect("failed to parse region file name");
-            let region_y = file_name_parts[2]
-                .parse::<i32>()
-                .expect("failed to parse region file name");
 
             for x in 0..32 {
                 for z in 0..32 {
