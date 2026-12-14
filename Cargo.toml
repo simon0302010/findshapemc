@@ -7,3 +7,7 @@ edition = "2024"
 fastanvil = "0.32.0"
 fastnbt = "2.6.3"
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", optional = true }
+
+[features]
+debug = ["dep:serde_json"]

@@ -114,6 +114,7 @@ dependencies = [
  "fastanvil",
  "fastnbt",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
