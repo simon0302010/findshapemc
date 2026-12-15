@@ -6,7 +6,7 @@ use std::{
 
 use fastanvil::Region;
 
-use crate::chunk::Chunk;
+use crate::chunk::{Chunk, PaletteEntry};
 
 mod chunk;
 
@@ -105,12 +105,34 @@ fn main() {
 
     println!("read {} chunks", chunks.len());
 
-    println!("first chunk: {:?}", chunks.first());
+    let mut searching = true;
+    let mut found_chunk = &Chunk { data_version: 0, x: 0, z: 0, y: 0, sections: Vec::new() };
+    for chunk in &chunks {
+        for section in &chunk.sections {
+            if let Some(block_states) = &section.block_states {
+                for palette in &block_states.palette {
+                    if let Some(name) = palette.name()
+                        && name.contains("stone")
+                    {
+                        found_chunk = chunk;
+                        searching = false;
+                        break;
+                    }
+                }
+            }
+            if !searching {
+                break;
+            }
+        }
+        if !searching {
+            break;
+        }
+    }
 
     #[cfg(feature = "debug")]
     {
-        let chunks_json = serde_json::to_string(&chunks).expect("failed to serialize chunks");
-        std::fs::write("chunks.json", chunks_json);
-        println!("wrote chunks into chunks.json");
+        let chunks_json = serde_json::to_string(found_chunk).expect("failed to serialize chunks");
+        std::fs::write("chunk.json", chunks_json);
+        println!("wrote chunk into chunk.json");
     }
 }

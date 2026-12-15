@@ -12,35 +12,35 @@ use serde::Serialize;
 #[cfg_attr(feature = "debug", derive(Serialize))]
 pub struct Chunk {
     #[serde(rename = "DataVersion")]
-    data_version: i32,
+    pub data_version: i32,
     #[serde(rename = "xPos")]
-    x: i32,
+    pub x: i32,
     #[serde(rename = "zPos")]
-    z: i32,
+    pub z: i32,
     #[serde(rename = "yPos")]
-    y: i32,
-    sections: Vec<ChunkSection>,
+    pub y: i32,
+    pub sections: Vec<ChunkSection>,
 }
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 pub struct ChunkSection {
     #[serde(rename = "Y")]
-    y: i8,
-    block_states: Option<BlockStates>,
+    pub y: i8,
+    pub block_states: Option<BlockStates>,
 }
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 pub struct BlockStates {
-    palette: Vec<PaletteEntry>,
-    data: Option<LongArray>,
+    pub palette: Vec<PaletteEntry>,
+    pub data: Option<LongArray>,
 }
 
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 #[serde(untagged)]
-enum PaletteEntry {
+pub enum PaletteEntry {
     Simple(String),
     Full {
         #[serde(rename = "Name")]
@@ -49,4 +49,20 @@ enum PaletteEntry {
         properties: HashMap<String, String>,
     },
     Unknown(fastnbt::Value),
+}
+
+impl PaletteEntry {
+    /// Namespaced block name, e.g. `minecraft:stone`.
+    pub fn name(&self) -> Option<&str> {
+        match self {
+            PaletteEntry::Simple(name) | PaletteEntry::Full { name, .. } => Some(name),
+            PaletteEntry::Unknown(_) => None,
+        }
+    }
+}
+
+impl BlockStates {
+    pub fn contains_block(&self, name: &str) -> bool {
+        self.palette.iter().any(|entry| entry.name() == Some(name))
+    }
 }
