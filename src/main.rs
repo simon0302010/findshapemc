@@ -1,48 +1,44 @@
-use std::{path::PathBuf, process::exit};
+use eframe::egui;
 
-use crate::regions::read_chunks;
+use crate::{
+    chunk::Chunk,
+    regions::{read_chunks, read_regions_folder},
+};
 
 mod chunk;
 mod regions;
 
-fn main() {
-    let args = std::env::args().collect::<Vec<String>>();
+struct FindShapeApp {
+    world_path: String,
+    chunks: Vec<Chunk>,
+}
 
-    let mut world_path = PathBuf::from(match args.get(1) {
-        Some(path) => path,
-        None => {
-            eprintln!(
-                "usage: {} path/to/world",
-                args.first().unwrap_or(&"findshapemc".to_string())
-            );
-            exit(1);
-        }
-    });
-
-    if !world_path.exists() || !world_path.is_dir() {
-        eprintln!(
-            "{} does not exist or is not a directory",
-            world_path.display()
-        );
-        exit(1);
-    };
-
-    {
-        let mut temp = world_path.clone();
-        temp.push("dimensions");
-        if !temp.exists() {
-            world_path.push("region");
-        } else {
-            world_path.push("dimensions");
-            world_path.push("minecraft");
-            world_path.push("overworld");
-            world_path.push("region");
+impl Default for FindShapeApp {
+    fn default() -> Self {
+        Self {
+            world_path: String::new(),
+            chunks: Vec::new(),
         }
     }
+}
 
-    let chunks = read_chunks(world_path);
+impl eframe::App for FindShapeApp {
+    fn ui(&mut self, ui: &mut eframe::egui::Ui, _frame: &mut eframe::Frame) {
+        egui::CentralPanel::default().show(ui, |ui| {
+            ui.heading("FindShapeMC");
 
-    for chunk in chunks {
+            ui.text_edit_singleline(&mut self.world_path);
+
+            if ui.button("Load Chunks").clicked() {
+                let regions_dir = read_regions_folder(&self.world_path);
+                self.chunks = read_chunks(regions_dir);
+            }
+        });
+    }
+}
+
+fn main() {
+    /*for chunk in chunks {
         if chunk.heightmaps.motion_blocking.is_none() {
             continue;
         }
@@ -68,5 +64,16 @@ fn main() {
         let chunks_json = serde_json::to_string(chunk).expect("failed to serialize chunks");
         std::fs::write("chunk.json", chunks_json);
         println!("wrote chunk into chunk.json");
-    }
+    }*/
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default(),
+        ..Default::default()
+    };
+
+    eframe::run_native(
+        "FindShapeMC",
+        options,
+        Box::new(|_cc| Ok(Box::<FindShapeApp>::default())),
+    ).expect("failed to run app");
 }

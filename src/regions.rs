@@ -8,6 +8,33 @@ use fastanvil::Region;
 
 use crate::chunk::Chunk;
 
+pub fn read_regions_folder(path: &String) -> PathBuf {
+    let mut world_path = PathBuf::from(path);
+
+    if !world_path.exists() || !world_path.is_dir() {
+        eprintln!(
+            "{} does not exist or is not a directory",
+            world_path.display()
+        );
+        exit(1);
+    };
+
+    {
+        let mut temp = world_path.clone();
+        temp.push("dimensions");
+        if !temp.exists() {
+            world_path.push("region");
+        } else {
+            world_path.push("dimensions");
+            world_path.push("minecraft");
+            world_path.push("overworld");
+            world_path.push("region");
+        }
+    }
+
+    world_path
+}
+
 pub fn read_chunks(directory: PathBuf) -> Vec<Chunk> {
     let regions_dir = match read_dir(directory) {
         Ok(regions) => regions,

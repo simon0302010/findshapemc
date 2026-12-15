@@ -26,6 +26,7 @@ pub struct Chunk {
 }
 
 impl Chunk {
+    #[allow(unused)]
     pub fn get_top_y(&self, x: usize, z: usize) -> Option<i32> {
         if let Some(hm) = &self.heightmaps.motion_blocking {
             let i = z * 16 + x;
