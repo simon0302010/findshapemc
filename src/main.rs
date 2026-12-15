@@ -8,9 +8,16 @@ use crate::{
 mod chunk;
 mod regions;
 
+struct Range {
+    low: i32,
+    high: i32,
+}
+
 struct FindShapeApp {
     world_path: String,
     chunks: Vec<Chunk>,
+    range_x: Range,
+    range_z: Range,
 }
 
 impl Default for FindShapeApp {
@@ -18,6 +25,14 @@ impl Default for FindShapeApp {
         Self {
             world_path: String::new(),
             chunks: Vec::new(),
+            range_x: Range {
+                low: -10000,
+                high: 10000,
+            },
+            range_z: Range {
+                low: -10000,
+                high: 10000,
+            },
         }
     }
 }
@@ -33,6 +48,23 @@ impl eframe::App for FindShapeApp {
                 let regions_dir = read_regions_folder(&self.world_path);
                 self.chunks = read_chunks(regions_dir);
             }
+            ui.horizontal(|ui| {
+                ui.label("x search range");
+                ui.add(egui::RangeSlider::new(
+                    &mut self.range_x.low,
+                    &mut self.range_x.high,
+                    -50000..=50000,
+                ));
+            });
+
+            ui.horizontal(|ui| {
+                ui.label("z search range");
+                ui.add(egui::RangeSlider::new(
+                    &mut self.range_z.low,
+                    &mut self.range_z.high,
+                    -50000..=50000,
+                ));
+            })
         });
     }
 }
@@ -75,5 +107,6 @@ fn main() {
         "FindShapeMC",
         options,
         Box::new(|_cc| Ok(Box::<FindShapeApp>::default())),
-    ).expect("failed to run app");
+    )
+    .expect("failed to run app");
 }
