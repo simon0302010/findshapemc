@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+eframe = "0.38.0"
 fastanvil = "0.32.0"
 fastnbt = "2.6.3"
 serde = { version = "1.0.230", features = ["derive"] }

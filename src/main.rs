@@ -1,14 +1,9 @@
-use std::{
-    fs::{File, read_dir},
-    path::PathBuf,
-    process::exit,
-};
+use std::{path::PathBuf, process::exit};
 
-use fastanvil::Region;
-
-use crate::chunk::{Chunk, PaletteEntry};
+use crate::regions::read_chunks;
 
 mod chunk;
+mod regions;
 
 fn main() {
     let args = std::env::args().collect::<Vec<String>>();
@@ -45,89 +40,7 @@ fn main() {
         }
     }
 
-    let regions_dir = match read_dir(world_path) {
-        Ok(regions) => regions,
-        Err(e) => {
-            eprintln!("failed to read overworld regions. is the world valid?");
-            exit(e.raw_os_error().unwrap_or(1));
-        }
-    };
-
-    let mut chunks: Vec<Chunk> = Vec::new();
-
-    for region_file in regions_dir.flatten() {
-        let path = region_file.path();
-        if let Some(extension) = path.extension()
-            && extension == "mca"
-        {
-            println!("reading {}", path.display());
-
-            let file = match File::open(&path) {
-                Ok(file) => file,
-                Err(_e) => {
-                    eprintln!("failed to read {}, skipping", path.display());
-                    continue;
-                }
-            };
-
-            let mut region = match Region::from_stream(file) {
-                Ok(region) => region,
-                Err(_e) => {
-                    eprintln!("failed to read region {}, skipping", path.display());
-                    continue;
-                }
-            };
-
-            for x in 0..32 {
-                for z in 0..32 {
-                    let chunk = match region.read_chunk(x, z) {
-                        Ok(Some(chunk)) => chunk,
-                        Ok(None) => continue,
-                        Err(_) => {
-                            eprintln!("data of chunk ({x},{z}) in {} is invalid", path.display());
-                            continue;
-                        }
-                    };
-
-                    let parsed: Chunk = match fastnbt::from_bytes(&chunk) {
-                        Ok(parsed) => parsed,
-                        Err(e) => {
-                            eprintln!("failed to parse chunk ({x},{z}): {e:?}");
-                            continue;
-                        }
-                    };
-
-                    chunks.push(parsed);
-                }
-            }
-        }
-    }
-
-    println!("read {} chunks", chunks.len());
-
-    /*let mut searching = true;
-    let mut found_chunk = &Chunk { data_version: 0, x: 0, z: 0, y: 0, sections: Vec::new() };
-    for chunk in &chunks {
-        for section in &chunk.sections {
-            if let Some(block_states) = &section.block_states {
-                for palette in &block_states.palette {
-                    if let Some(name) = palette.name()
-                        && name.contains("stone")
-                    {
-                        found_chunk = chunk;
-                        searching = false;
-                        break;
-                    }
-                }
-            }
-            if !searching {
-                break;
-            }
-        }
-        if !searching {
-            break;
-        }
-    }*/
+    let chunks = read_chunks(world_path);
 
     for chunk in chunks {
         if chunk.heightmaps.motion_blocking.is_none() {
