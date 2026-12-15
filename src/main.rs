@@ -32,10 +32,19 @@ fn main() {
         exit(1);
     };
 
-    world_path.push("dimensions");
-    world_path.push("minecraft");
-    world_path.push("overworld");
-    world_path.push("region");
+    {
+        let mut temp = world_path.clone();
+        temp.push("dimensions");
+        if !temp.exists() {
+            world_path.push("region");
+        } else {
+            world_path.push("dimensions");
+            world_path.push("minecraft");
+            world_path.push("overworld");
+            world_path.push("region");
+        }
+    }
+
     let regions_dir = match read_dir(world_path) {
         Ok(regions) => regions,
         Err(e) => {
