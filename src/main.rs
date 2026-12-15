@@ -105,7 +105,7 @@ fn main() {
 
     println!("read {} chunks", chunks.len());
 
-    let mut searching = true;
+    /*let mut searching = true;
     let mut found_chunk = &Chunk { data_version: 0, x: 0, z: 0, y: 0, sections: Vec::new() };
     for chunk in &chunks {
         for section in &chunk.sections {
@@ -127,11 +127,32 @@ fn main() {
         if !searching {
             break;
         }
+    }*/
+
+    for chunk in chunks {
+        if chunk.heightmaps.motion_blocking.is_none() {
+            continue;
+        }
+
+        let mut heights = Vec::new();
+        for z in 0..16 {
+            let mut row = Vec::new();
+            for x in 0..16 {
+                row.push(chunk.get_top_y(x, z).unwrap_or(0));
+            }
+            heights.push(row);
+        }
+
+        for row in heights {
+            println!("{:?}", row);
+        }
+
+        break;
     }
 
     #[cfg(feature = "debug")]
     {
-        let chunks_json = serde_json::to_string(found_chunk).expect("failed to serialize chunks");
+        let chunks_json = serde_json::to_string(chunk).expect("failed to serialize chunks");
         std::fs::write("chunk.json", chunks_json);
         println!("wrote chunk into chunk.json");
     }

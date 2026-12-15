@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use fastanvil::Heightmaps;
 use fastnbt::LongArray;
 use serde::Deserialize;
 #[cfg(feature = "debug")]
@@ -19,9 +20,24 @@ pub struct Chunk {
     pub z: i32,
     #[serde(rename = "yPos")]
     pub y: i32,
-    pub sections: Vec<ChunkSection>,
+    //pub sections: Vec<ChunkSection>,
+    #[serde(rename = "Heightmaps")]
+    pub heightmaps: Heightmaps,
 }
 
+impl Chunk {
+    pub fn get_top_y(&self, x: usize, z: usize) -> Option<i32> {
+        if let Some(hm) = &self.heightmaps.motion_blocking {
+            let i = z * 16 + x;
+            let v = (hm[i / 7] as u64 >> ((i % 7) * 9)) & 0x1FF;
+            Some(v as i32 - 1 - 64)
+        } else {
+            None
+        }
+    }
+}
+
+#[allow(unused)]
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 pub struct ChunkSection {
@@ -30,6 +46,7 @@ pub struct ChunkSection {
     pub block_states: Option<BlockStates>,
 }
 
+#[allow(unused)]
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 pub struct BlockStates {
@@ -37,6 +54,7 @@ pub struct BlockStates {
     pub data: Option<LongArray>,
 }
 
+#[allow(unused)]
 #[derive(Debug, Deserialize)]
 #[cfg_attr(feature = "debug", derive(Serialize))]
 #[serde(untagged)]
@@ -49,20 +67,4 @@ pub enum PaletteEntry {
         properties: HashMap<String, String>,
     },
     Unknown(fastnbt::Value),
-}
-
-impl PaletteEntry {
-    /// Namespaced block name, e.g. `minecraft:stone`.
-    pub fn name(&self) -> Option<&str> {
-        match self {
-            PaletteEntry::Simple(name) | PaletteEntry::Full { name, .. } => Some(name),
-            PaletteEntry::Unknown(_) => None,
-        }
-    }
-}
-
-impl BlockStates {
-    pub fn contains_block(&self, name: &str) -> bool {
-        self.palette.iter().any(|entry| entry.name() == Some(name))
-    }
 }
