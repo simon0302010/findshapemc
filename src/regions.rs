@@ -123,8 +123,8 @@ pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec<V
         }
     }
 
-    #[cfg(feature = "debug")]
-    println!("loaded {} blocks", heightmap.len());
+    //#[cfg(feature = "debug")]
+    println!("loaded {} blocks", heightmap.iter().flatten().collect::<Vec<&i32>>().len());
 
     heightmap
 }
