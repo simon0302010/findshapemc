@@ -1,8 +1,7 @@
 use eframe::egui;
 
 use crate::{
-    chunk::Chunk,
-    regions::{read_chunks, read_regions_folder},
+    chunk::Chunk, regions::{load_area, read_chunks, read_regions_folder},
 };
 
 mod chunk;
@@ -18,6 +17,7 @@ struct FindShapeApp {
     chunks: Vec<Chunk>,
     range_x: Range,
     range_z: Range,
+    heightmap: Vec<Vec<i32>>
 }
 
 impl Default for FindShapeApp {
@@ -26,13 +26,14 @@ impl Default for FindShapeApp {
             world_path: String::new(),
             chunks: Vec::new(),
             range_x: Range {
-                low: -10000,
-                high: 10000,
+                low: -500,
+                high: 500,
             },
             range_z: Range {
-                low: -10000,
-                high: 10000,
+                low: -500,
+                high: 500,
             },
+            heightmap: Vec::new()
         }
     }
 }
@@ -44,27 +45,32 @@ impl eframe::App for FindShapeApp {
 
             ui.text_edit_singleline(&mut self.world_path);
 
-            if ui.button("Load Chunks").clicked() {
+            if ui.button("Read Chunks").clicked() {
                 let regions_dir = read_regions_folder(&self.world_path);
                 self.chunks = read_chunks(regions_dir);
             }
+
             ui.horizontal(|ui| {
-                ui.label("x search range");
+                ui.label("x search range (chunks)");
                 ui.add(egui::RangeSlider::new(
                     &mut self.range_x.low,
                     &mut self.range_x.high,
-                    -50000..=50000,
+                    -2000..=2000,
                 ));
             });
 
             ui.horizontal(|ui| {
-                ui.label("z search range");
+                ui.label("z search range (chunks)");
                 ui.add(egui::RangeSlider::new(
                     &mut self.range_z.low,
                     &mut self.range_z.high,
-                    -50000..=50000,
+                    -2000..=2000,
                 ));
-            })
+            });
+
+            if ui.button("Load Area").clicked() {
+                self.heightmap = load_area(&self.chunks, &self.range_x, &self.range_z);
+            }
         });
     }
 }

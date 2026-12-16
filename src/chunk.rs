@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 
-use fastanvil::Heightmaps;
 use fastnbt::LongArray;
 use serde::Deserialize;
 #[cfg(feature = "debug")]
@@ -68,4 +67,11 @@ pub enum PaletteEntry {
         properties: HashMap<String, String>,
     },
     Unknown(fastnbt::Value),
+}
+
+#[derive(Deserialize, Debug)]
+#[cfg_attr(feature = "debug", derive(Serialize))]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub struct Heightmaps {
+    pub motion_blocking: Option<LongArray>,
 }

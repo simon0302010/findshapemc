@@ -6,7 +6,7 @@ use std::{
 
 use fastanvil::Region;
 
-use crate::chunk::Chunk;
+use crate::{Range, chunk::Chunk};
 
 pub fn read_regions_folder(path: &String) -> PathBuf {
     let mut world_path = PathBuf::from(path);
@@ -97,4 +97,34 @@ pub fn read_chunks(directory: PathBuf) -> Vec<Chunk> {
     println!("read {} chunks", chunks.len());
 
     chunks
+}
+
+// Returns a heightmap of the range. Range in chunks.
+pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec<Vec<i32>> {
+    let mut heightmap = vec![vec![0; (range_z.high - range_z.low).abs() as usize + 1]; (range_x.high - range_x.low).abs() as usize + 1];
+
+    for (i, chunk) in chunks.iter().enumerate() {
+        // Check whether chunk is inside range
+        if chunk.x >= range_x.low && chunk.x <= range_x.high && chunk.z >= range_z.low && chunk.z <= range_z.high {
+            let offset_x = chunk.x * 16;
+            let offset_z = chunk.z * 16;
+
+            for x in 0..16 {
+                for z in 0..16 {
+                    let surface_y = chunk.get_top_y(x, z).unwrap_or(0);
+
+                    heightmap[offset_x as usize + x][offset_z as usize + z] = surface_y;
+                }
+            }
+        }
+
+        if i % 100 == 0 {
+            println!("processed {}/{} chunks", i+1, chunks.len())
+        }
+    }
+
+    #[cfg(feature = "debug")]
+    println!("loaded {} blocks", heightmap.len());
+
+    heightmap
 }
