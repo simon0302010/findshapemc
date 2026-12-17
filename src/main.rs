@@ -1,11 +1,13 @@
 use eframe::egui;
 
 use crate::{
-    chunk::Chunk, regions::{load_area, read_chunks, read_regions_folder},
+    chunk::Chunk,
+    regions::{load_area, read_chunks, read_regions_folder},
 };
 
 mod chunk;
 mod regions;
+mod vec2;
 
 struct Range {
     low: i32,
@@ -17,7 +19,7 @@ struct FindShapeApp {
     chunks: Vec<Chunk>,
     range_x: Range,
     range_z: Range,
-    heightmap: Vec<Vec<i32>>
+    heightmap: Vec<Vec<i32>>,
 }
 
 impl Default for FindShapeApp {
@@ -33,7 +35,7 @@ impl Default for FindShapeApp {
                 low: -500,
                 high: 500,
             },
-            heightmap: Vec::new()
+            heightmap: Vec::new(),
         }
     }
 }

@@ -101,11 +101,18 @@ pub fn read_chunks(directory: PathBuf) -> Vec<Chunk> {
 
 // Returns a heightmap of the range. Range in chunks.
 pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec<Vec<i32>> {
-    let mut heightmap = vec![vec![0; (range_z.high - range_z.low).abs() as usize + 1]; (range_x.high - range_x.low).abs() as usize + 1];
+    let mut heightmap = vec![
+        vec![0; (range_z.high - range_z.low).abs() as usize + 1];
+        (range_x.high - range_x.low).abs() as usize + 1
+    ];
 
     for (i, chunk) in chunks.iter().enumerate() {
         // Check whether chunk is inside range
-        if chunk.x >= range_x.low && chunk.x <= range_x.high && chunk.z >= range_z.low && chunk.z <= range_z.high {
+        if chunk.x >= range_x.low
+            && chunk.x <= range_x.high
+            && chunk.z >= range_z.low
+            && chunk.z <= range_z.high
+        {
             let offset_x = chunk.x * 16;
             let offset_z = chunk.z * 16;
 
@@ -119,12 +126,15 @@ pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec<V
         }
 
         if i % 100 == 0 {
-            println!("processed {}/{} chunks", i+1, chunks.len())
+            println!("processed {}/{} chunks", i + 1, chunks.len())
         }
     }
 
-    //#[cfg(feature = "debug")]
-    println!("loaded {} blocks", heightmap.iter().flatten().collect::<Vec<&i32>>().len());
+    #[cfg(feature = "debug")]
+    println!(
+        "loaded {} blocks",
+        heightmap.iter().flatten().collect::<Vec<&i32>>().len()
+    );
 
     heightmap
 }
