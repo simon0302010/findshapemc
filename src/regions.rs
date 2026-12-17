@@ -6,7 +6,7 @@ use std::{
 
 use fastanvil::Region;
 
-use crate::{Range, chunk::Chunk};
+use crate::{Range, chunk::Chunk, vec2::Vec2};
 
 pub fn read_regions_folder(path: &String) -> PathBuf {
     let mut world_path = PathBuf::from(path);
@@ -100,7 +100,7 @@ pub fn read_chunks(directory: PathBuf) -> Vec<Chunk> {
 }
 
 // Returns a heightmap of the range. Range in chunks.
-pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec<Vec<i32>> {
+pub fn load_area(chunks: &Vec<Chunk>, range_x: &Range, range_z: &Range) -> Vec2 {
     let mut heightmap = vec![
         vec![0; (range_z.high - range_z.low).abs() as usize + 1];
         (range_x.high - range_x.low).abs() as usize + 1
